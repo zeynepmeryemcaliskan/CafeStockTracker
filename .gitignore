@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.db
+logs/
+
+# group-internal files (not part of the repository)
+Presentation-Notes*.md
+Sunum-Notlari*.md
+Run/
