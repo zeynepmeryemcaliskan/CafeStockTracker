@@ -2,7 +2,7 @@
 
 CPE 317 Visual Programming · Term Project · Karabük University · Fall 2026
 
-**Group members:** Zeynep Meryem Çalışkan · Rümeya Karaşahin · Zeynep Bostancı · Yağmur Sert
+**Group members:** Zeynep Meryem Çalışkan · Rümeysa Karaşahin · Zeynep Bostancı · Yağmur Sert
 
 A Windows Forms desktop application for a café. Every menu item has a **recipe**
 (e.g. *Latte = 18 g coffee + 200 ml milk + 1 cup*). When a cashier completes a sale,
