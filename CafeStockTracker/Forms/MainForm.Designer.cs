@@ -35,6 +35,7 @@ namespace CafeStockTracker.Forms
             //
             this.headerBand.Icon = CafeStockTracker.Forms.IconType.User;
             this.headerBand.Title = "Welcome";
+            this.headerBand.Width = 760;   // final width first: the right anchor keeps the distance measured now
             this.headerBand.Controls.Add(this.btnLogout);
             this.btnLogout.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             this.btnLogout.Location = new System.Drawing.Point(612, 18);
