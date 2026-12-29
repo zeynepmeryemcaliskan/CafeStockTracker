@@ -57,6 +57,10 @@ namespace CafeStockTracker.Data
             return ordered;
         }
 
+        /// <summary>
+        /// Adds a product with its recipe. If a hidden (deleted but sold before) product has the same
+        /// name, that row is shown again with the new price and recipe, because names are UNIQUE.
+        /// </summary>
         public static int Add(Product u)
         {
             using (var conn = Db.Open())
@@ -68,12 +72,27 @@ namespace CafeStockTracker.Data
                     using (var cmd = conn.CreateCommand())
                     {
                         cmd.Transaction = tx;
-                        cmd.CommandText =
-                            "INSERT INTO Products (Name, Price, Category) VALUES (@a, @f, @k); SELECT last_insert_rowid();";
                         cmd.Parameters.AddWithValue("@a", u.Name);
                         cmd.Parameters.AddWithValue("@f", (double)u.Price);
                         cmd.Parameters.AddWithValue("@k", u.Category);
-                        id = Convert.ToInt32(cmd.ExecuteScalar());
+
+                        cmd.CommandText = "SELECT Id FROM Products WHERE Name = @a AND Active = 0";
+                        object hiddenId = cmd.ExecuteScalar();   // null = no hidden product with this name
+                        if (hiddenId == null)
+                        {
+                            cmd.CommandText =
+                                "INSERT INTO Products (Name, Price, Category) VALUES (@a, @f, @k); SELECT last_insert_rowid();";
+                            id = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+                        else
+                        {
+                            id = Convert.ToInt32(hiddenId);
+                            cmd.Parameters.AddWithValue("@id", id);
+                            cmd.CommandText =
+                                "UPDATE Products SET Price = @f, Category = @k, Active = 1 WHERE Id = @id; " +
+                                "DELETE FROM Recipes WHERE ProductId = @id";
+                            cmd.ExecuteNonQuery();
+                        }
                     }
                     WriteRecipe(conn, tx, id, u.Recipe);
                     tx.Commit();

@@ -32,7 +32,7 @@ namespace CafeStockTracker.Forms
         {
             InitializeComponent();
             _staff = staff;
-            headerBand.Subtitle = "Cashier: " + staff.FullName + "  ·  " +
+            headerBand.Subtitle = staff.RoleName + ": " + staff.FullName + "  ·  " +
                 DateTime.Now.ToString("dddd, d MMMM yyyy", new CultureInfo("en-GB"));
 
             dgvCart.AutoGenerateColumns = false;
@@ -74,7 +74,6 @@ namespace CafeStockTracker.Forms
             DrawProductCards();
         }
 
-        /// <summary>"All" + one chip per category; the selected chip is filled.</summary>
         /// <summary>
         /// Removes the old chips/cards and frees them. Controls.Clear() alone only takes them off the panel:
         /// every card keeps its window handle until Dispose, so each refresh would leak handles.
@@ -90,6 +89,7 @@ namespace CafeStockTracker.Forms
             else foreach (Control c in oldOnes) c.Dispose();
         }
 
+        /// <summary>"All" + one chip per category; the selected chip is filled.</summary>
         private void DrawCategoryChips()
         {
             var categories = new List<string> { null };

@@ -85,7 +85,25 @@ namespace CafeStockTracker.Forms
             lblEntryUnit.Text = _selected.Unit.Symbol();
             btnDelete.Enabled = true;
             errorProvider1.Clear();
+            LockUnitIfInUse();
             ShowMovements();
+        }
+
+        /// <summary>
+        /// Recipes and stock amounts are stored in the unit of the raw material. Changing ml to g later
+        /// would make them wrong, so the unit is locked once the raw material is in use.
+        /// </summary>
+        private void LockUnitIfInUse()
+        {
+            cmbUnit.Enabled = false;   // stays locked if the check fails
+            try
+            {
+                cmbUnit.Enabled = !RawMaterialRepo.IsInUse(_selected.Id);
+            }
+            catch (SqliteException ex)
+            {
+                Logger.Error("Could not check if the raw material is in use", ex);
+            }
         }
 
         private void ShowMovements()
@@ -107,6 +125,7 @@ namespace CafeStockTracker.Forms
             dgvRawMaterials.ClearSelection();
             txtName.Clear();
             cmbUnit.SelectedItem = Unit.Gram;
+            cmbUnit.Enabled = true;
             nudCritical.Value = 0;
             grpDetails.Text = "New Raw Material";
             grpStockEntry.Enabled = false;

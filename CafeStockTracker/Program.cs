@@ -41,10 +41,10 @@ namespace CafeStockTracker
                 {
                     if (login.ShowDialog() != DialogResult.OK) return;
 
-                    using (var ana = new MainForm(login.LoggedInUser))
+                    using (var main = new MainForm(login.LoggedInUser))
                     {
-                        ana.ShowDialog();
-                        if (!ana.LoggedOut) return;   // window closed -> exit app
+                        main.ShowDialog();
+                        if (!main.LoggedOut) return;   // window closed -> exit app
                     }
                 }
             }

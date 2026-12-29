@@ -212,6 +212,13 @@ namespace CafeStockTracker.Forms
                     Logger.Info("Product updated: " + u.Name);
                 }
             }
+            catch (SqliteException ex) when (ex.SqliteErrorCode == 19 && _selected != null)
+            {
+                // 19 = constraint: renamed to the name of a hidden product (names are UNIQUE)
+                Logger.Error("Product name already used by a hidden product", ex);
+                errorProvider1.SetError(txtName, "This name belongs to a deleted product. Choose another name.");
+                return;
+            }
             catch (SqliteException ex)
             {
                 Logger.Error("Could not save the product", ex);

@@ -126,7 +126,7 @@ FlowLayoutPanel, ErrorProvider, ToolTip, MessageBox (Yes/No confirmations), Char
 | Category | required (choose or type a new one) |
 | Price | `TryParse`, > 0 and ≤ 100 000, `65,50` and `65.5` both accepted |
 | Recipe | at least one raw material; amount > 0; the same raw material once (re-adding updates the amount) |
-| Raw material | name required and unique; unit from the enum; critical level ≥ 0 |
+| Raw material | name required and unique; unit from the enum, locked once the raw material is in use; critical level ≥ 0 |
 | Stock entry | amount > 0 |
 | Cart | a product is added only if the WHOLE cart still fits in the stock (shared raw materials are summed) |
 | Delete | Yes/No confirmation; sold products are hidden, used raw materials cannot be deleted |
