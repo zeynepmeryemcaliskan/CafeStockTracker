@@ -94,6 +94,8 @@ CREATE TABLE IF NOT EXISTS StockMovements (
         /// <summary>Creates the tables on first run and fills them with sample data.</summary>
         public static void Initialize()
         {
+            if (ConfigurationManager.AppSettings["DemoMode"] == "true") StartNewDemoDay();
+
             using (var conn = Open())
             using (var cmd = conn.CreateCommand())
             {
@@ -108,6 +110,40 @@ CREATE TABLE IF NOT EXISTS StockMovements (
             AddSampleData();
         }
 
+        /// <summary>
+        /// Demo mode only (App.config): the sample sales belong to the day they were created, so on the
+        /// next day "Today's revenue" would be 0. If the last sale is older than today, the old file is
+        /// renamed to a backup (never deleted) and Initialize creates a new one.
+        /// </summary>
+        private static void StartNewDemoDay()
+        {
+            string file = new SqliteConnectionStringBuilder(Cs).DataSource;
+            if (!System.IO.File.Exists(file)) return;
+
+            using (var conn = Open())
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE name = 'Sales'";
+                if (Convert.ToInt32(cmd.ExecuteScalar()) == 0) return;   // empty file: nothing to back up
+                cmd.CommandText = "SELECT MAX(Date) FROM Sales";
+                object last = cmd.ExecuteScalar();
+                if (last == DBNull.Value || ParseDate(last).Date >= DateTime.Today) return;
+            }
+
+            SqliteConnection.ClearAllPools();   // a pooled connection would keep the file locked
+            string backup = System.IO.Path.ChangeExtension(file, null) + DateTime.Now.ToString("-yyyyMMdd-HHmmss") + ".backup.db";
+            try
+            {
+                System.IO.File.Move(file, backup);
+                Logger.Info("New demo day: old database kept as " + backup);
+            }
+            catch (System.IO.IOException ex)
+            {
+                // e.g. the app is open twice: keep working with the existing data
+                Logger.Error("Could not start a new demo day", ex);
+            }
+        }
+
         private static void AddSampleData()
         {
             StaffRepo.Add("admin", "Ayşe Yılmaz", Manager.Role, "admin123");
@@ -116,10 +152,11 @@ CREATE TABLE IF NOT EXISTS StockMovements (
             DateTime start = DateTime.Today.AddDays(-7).AddHours(8);
 
             // name, unit, initial stock, critical level
+            // milk: 2080 ml is left after the sample week, so ONE latte (200 ml) raises the critical stock event
             var materials = new (string Name, Unit Unit, double Stock, double Critical)[]
             {
                 ("Coffee Beans",    Unit.Gram,        4000,  500),
-                ("Milk",            Unit.Milliliter,  24000, 2000),
+                ("Milk",            Unit.Milliliter,  13800, 2000),
                 ("Water",           Unit.Milliliter,  30000, 3000),
                 ("Chocolate Sauce", Unit.Milliliter,  2000,  300),
                 ("Caramel Syrup",   Unit.Milliliter,  1500,  250),

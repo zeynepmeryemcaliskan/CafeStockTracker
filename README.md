@@ -48,7 +48,7 @@ Extra feature from the spec: **"how many lattes can we make with this stock?"** 
 | 3. Input validation | `ErrorProvider` on every form, `decimal.TryParse` for prices (accepts `65,50` and `65.5`), `NumericUpDown` for amounts, duplicate-name checks |
 | 4. Never an empty catch | Every `catch` shows a message and/or logs; the logger's own catch writes to the debugger |
 | 5. Separation of concerns | `Forms` (UI) → `Logic` (rules, events) → `Data` (SQL) ; `Models` shared |
-| 6. Configuration | Connection string, café name, login attempt limit, log path in `App.config` |
+| 6. Configuration | Connection string, café name, login attempt limit, log path, demo mode in `App.config` |
 | 7. Logging | `Data/Logger.cs` → `logs\app.log` (logins, sales, critical stock, all errors with stack trace) |
 
 ## Database
@@ -101,6 +101,14 @@ CafeStockTracker/
 | `cashier` | `cash123` | Cashier — sales only |
 
 To start over with fresh sample data, close the app and delete `bin\…\cafe.db`.
+
+**Demo mode** (`DemoMode` in `App.config`, on by default): the sample sales are created for the last seven days.
+When the app starts on a later day than the last sale, the old file is renamed to `cafe-<date>-<time>.backup.db` and
+a new `cafe.db` with fresh sample data is created, so *Today's revenue* is never empty in a demo.
+On the same day your data is kept. For real use set `DemoMode` to `false`; then the data is never replaced.
+
+**Quick demo of the critical stock event:** the sample data leaves 2080 ml of milk (critical level 2000 ml),
+so selling one Latte opens the red warning.
 
 ## Controls used
 
